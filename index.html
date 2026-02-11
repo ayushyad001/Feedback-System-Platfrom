@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Feedback System</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111b2e;
+      --card2:#0f1930;
+      --muted:#90a4c0;
+      --text:#e8f0ff;
+      --accent:#4f8cff;
+      --accent2:#27d3a2;
+      --danger:#ff4d4d;
+      --border:rgba(255,255,255,.08);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(79,140,255,.25), transparent 55%),
+                  radial-gradient(900px 500px at 90% 20%, rgba(39,211,162,.18), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.45;
+    }
+    a{color:inherit}
+    .container{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;
+    }
+    .logo{
+      width:42px;height:42px;border-radius:12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: var(--shadow);
+    }
+    h1{font-size:20px;margin:0}
+    .sub{color:var(--muted);font-size:13px;margin-top:2px}
+    .tabs{
+      display:flex;gap:10px;flex-wrap:wrap;
+      background: rgba(255,255,255,.03);
+      padding:8px;border-radius:999px;border:1px solid var(--border);
+    }
+    .tab{
+      border:0;background:transparent;color:var(--muted);
+      padding:10px 14px;border-radius:999px;cursor:pointer;
+      font-weight:600;
+    }
+    .tab.active{
+      background: rgba(79,140,255,.18);
+      color:var(--text);
+      border:1px solid rgba(79,140,255,.25);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:16px;
+      margin-top:14px;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr}
+      header{flex-direction:column;align-items:flex-start}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .head{
+      padding:16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+    }
+    .card .head h2{margin:0;font-size:16px}
+    .card .head p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .card .body{padding:16px}
+
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:520px){ .row{grid-template-columns:1fr} }
+
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input, select, textarea{
+      width:100%;
+      background: rgba(17,27,46,.7);
+      border:1px solid var(--border);
+      border-radius: 12px;
+      color:var(--text);
+      padding:11px 12px;
+      outline:none;
+    }
+    textarea{min-height:110px;resize:vertical}
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(79,140,255,.5);
+      box-shadow: 0 0 0 4px rgba(79,140,255,.12);
+    }
+
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .btn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(79,140,255,.95), rgba(39,211,162,.88));
+      border:0;
+    }
+    .btn.danger{
+      background: rgba(255,77,77,.14);
+      border:1px solid rgba(255,77,77,.28);
+      color:#ffd1d1;
+    }
+    .btn:active{transform: translateY(1px)}
+    .muted{color:var(--muted);font-size:13px}
+
+    .kpis{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+    }
+    @media(max-width:520px){ .kpis{grid-template-columns:1fr} }
+    .kpi{
+      padding:12px;border-radius:14px;
+      background: rgba(17,27,46,.55);
+      border:1px solid var(--border);
+    }
+    .kpi .num{font-size:22px;font-weight:900;margin:2px 0 0}
+    .kpi .lbl{color:var(--muted);font-size:12px}
+
+    .tools{
+      display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;
+    }
+    .tools input, .tools select{
+      width:auto;min-width:180px;flex:1;
+    }
+    .list{
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .item{
+      padding:12px;border-radius:14px;
+      background: rgba(17,27,46,.55);
+      border:1px solid var(--border);
+    }
+    .item-top{
+      display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+      margin-bottom:8px;
+    }
+    .badge{
+      font-size:11px;
+      padding:5px 10px;border-radius:999px;
+      border:1px solid var(--border);
+      color:var(--muted);
+      background: rgba(255,255,255,.03);
+      white-space:nowrap;
+    }
+    .stars{letter-spacing:1px}
+    .item h3{margin:0;font-size:14px}
+    .meta{color:var(--muted);font-size:12px;margin-top:2px}
+    .msg{margin:10px 0 0;color:#dbe7ff}
+    .item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .small{padding:8px 10px;border-radius:10px;font-weight:800;font-size:12px}
+
+    .toast{
+      position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+      background: rgba(17,27,46,.95);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      opacity:0;pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      max-width: min(540px, calc(100% - 24px));
+      text-align:center;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+    footer{margin-top:20px;color:var(--muted);font-size:12px}
+    .hidden{display:none !important;}
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Feedback System</h1>
+          <div class="sub">Collect • Analyze • Act — demo (localStorage)</div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button class="tab active" data-view="submit" role="tab" aria-selected="true">Submit Feedback</button>
+        <button class="tab" data-view="dashboard" role="tab" aria-selected="false">Dashboard</button>
+      </div>
+    </header>
+
+    <!-- SUBMIT VIEW -->
+    <section id="view-submit" class="grid">
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>Send feedback</h2>
+            <p>Customers can submit product or service feedback here.</p>
+          </div>
+          <span class="badge">Form</span>
+        </div>
+        <div class="body">
+          <form id="feedbackForm">
+            <div class="row">
+              <div>
+                <label for="name">Name</label>
+                <input id="name" type="text" placeholder="e.g., Aditi" required />
+              </div>
+              <div>
+                <label for="email">Email</label>
+                <input id="email" type="email" placeholder="e.g., aditi@email.com" required />
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:12px">
+              <div>
+                <label for="rating">Rating</label>
+                <select id="rating" required>
+                  <option value="5">5 - Excellent</option>
+                  <option value="4">4 - Good</option>
+                  <option value="3" selected>3 - Okay</option>
+                  <option value="2">2 - Bad</option>
+                  <option value="1">1 - Terrible</option>
+                </select>
+              </div>
+              <div>
+                <label for="category">Category</label>
+                <select id="category" required>
+                  <option value="Product">Product</option>
+                  <option value="Support">Support</option>
+                  <option value="Delivery">Delivery</option>
+                  <option value="UX/UI">UX/UI</option>
+                  <option value="Pricing">Pricing</option>
+                  <option value="Other" selected>Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <label for="message">Feedback message</label>
+              <textarea id="message" placeholder="Tell us what worked and what didn’t..." required></textarea>
+            </div>
+
+            <div class="btns">
+              <button class="btn primary" type="submit">Submit</button>
+              <button class="btn" type="button" id="loadDemo">Load demo data</button>
+              <button class="btn danger" type="button" id="clearAll">Clear all data</button>
+            </div>
+            <p class="muted" style="margin-top:10px">
+              Note: This demo stores feedback in your browser using <b>localStorage</b>.
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>What happens next?</h2>
+            <p>How businesses use feedback to improve.</p>
+          </div>
+          <span class="badge">Process</span>
+        </div>
+        <div class="body">
+          <div class="kpis">
+            <div class="kpi">
+              <div class="lbl">Collect</div>
+              <div class="num">Forms</div>
+              <div class="muted">Website, in-app, QR</div>
+            </div>
+            <div class="kpi">
+              <div class="lbl">Analyze</div>
+              <div class="num">Tags</div>
+              <div class="muted">Categories & trends</div>
+            </div>
+            <div class="kpi">
+              <div class="lbl">Act</div>
+              <div class="num">Assign</div>
+              <div class="muted">Owner & status</div>
+            </div>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
+
+          <ul class="muted" style="margin:0;padding-left:18px">
+            <li>Negative feedback can trigger alerts.</li>
+            <li>Repeated issues become top priorities.</li>
+            <li>Closing the loop increases loyalty.</li>
+          </ul>
+
+          <footer>
+            Tip: Switch to <b>Dashboard</b> to view and filter feedback entries.
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="hidden">
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Search, filter, export, and manage feedback.</p>
+          </div>
+          <span class="badge" id="countBadge">0 entries</span>
+        </div>
+
+        <div class="body">
+          <div class="kpis" style="margin-bottom:12px">
+            <div class="kpi">
+              <div class="lbl">Average rating</div>
+              <div class="num" id="avgRating">—</div>
+              <div class="muted">1 to 5 stars</div>
+            </div>
+            <div class="kpi">
+              <div class="lbl">Negative (≤2)</div>
+              <div class="num" id="negCount">—</div>
+              <div class="muted">Needs urgent action</div>
+            </div>
+            <div class="kpi">
+              <div class="lbl">Top category</div>
+              <div class="num" id="topCategory">—</div>
+              <div class="muted">Most frequent</div>
+            </div>
+          </div>
+
+          <div class="tools">
+            <input id="search" type="text" placeholder="Search name, email, message..." />
+            <select id="filterCategory">
+              <option value="All" selected>All categories</option>
+              <option value="Product">Product</option>
+              <option value="Support">Support</option>
+              <option value="Delivery">Delivery</option>
+              <option value="UX/UI">UX/UI</option>
+              <option value="Pricing">Pricing</option>
+              <option value="Other">Other</option>
+            </select>
+            <select id="filterRating">
+              <option value="All" selected>All ratings</option>
+              <option value="5">5 only</option>
+              <option value="4">4 only</option>
+              <option value="3">3 only</option>
+              <option value="2">2 only</option>
+              <option value="1">1 only</option>
+            </select>
+          </div>
+
+          <div class="btns" style="margin-top:0;margin-bottom:10px">
+            <button class="btn" id="exportCSV">Export CSV</button>
+            <button class="btn danger" id="deleteFiltered">Delete filtered</button>
+          </div>
+
+          <div class="list" id="feedbackList"></div>
+
+          <footer>
+            This is a front-end demo. For production, connect to a backend (API + database) and add authentication.
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---------- Storage ----------
+    const KEY = "feedback_entries_v1";
+
+    function loadEntries(){
+      try {
+        return JSON.parse(localStorage.getItem(KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveEntries(entries){
+      localStorage.setItem(KEY, JSON.stringify(entries));
+    }
+
+    // ---------- Utils ----------
+    const $ = (id) => document.getElementById(id);
+
+    function uid(){
+      return Math.random().toString(16).slice(2) + Date.now().toString(16);
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function formatDate(ts){
+      const d = new Date(ts);
+      return d.toLocaleString();
+    }
+
+    function stars(r){
+      const n = Number(r);
+      return "★".repeat(n) + "☆".repeat(5-n);
+    }
+
+    function toast(msg){
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    // ---------- Views ----------
+    const tabs = document.querySelectorAll(".tab");
+    const viewSubmit = $("view-submit");
+    const viewDash = $("view-dashboard");
+
+    function setView(name){
+      tabs.forEach(b => {
+        const active = b.dataset.view === name;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true":"false");
+      });
+      if(name === "submit"){
+        viewSubmit.classList.remove("hidden");
+        viewDash.classList.add("hidden");
+      } else {
+        viewSubmit.classList.add("hidden");
+        viewDash.classList.remove("hidden");
+        renderDashboard();
+      }
+    }
+
+    tabs.forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+
+    // ---------- Submit ----------
+    $("feedbackForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entry = {
+        id: uid(),
+        name: $("name").value.trim(),
+        email: $("email").value.trim(),
+        rating: Number($("rating").value),
+        category: $("category").value,
+        message: $("message").value.trim(),
+        createdAt: Date.now(),
+        status: "New",
+        owner: "Unassigned"
+      };
+
+      const entries = loadEntries();
+      entries.unshift(entry);
+      saveEntries(entries);
+
+      e.target.reset();
+      $("rating").value = "3";
+      $("category").value = "Other";
+      toast("Feedback submitted!");
+    });
+
+    $("loadDemo").addEventListener("click", () => {
+      const demo = [
+        { name:"Riya", email:"riya@mail.com", rating:5, category:"Product", message:"Love the new update. Much faster!", status:"New", owner:"Unassigned" },
+        { name:"Arjun", email:"arjun@mail.com", rating:2, category:"Delivery", message:"Delivery was late and tracking didn’t update.", status:"Reviewing", owner:"Ops" },
+        { name:"Neha", email:"neha@mail.com", rating:3, category:"UX/UI", message:"UI looks clean but the settings page is confusing.", status:"New", owner:"Design" },
+        { name:"Kabir", email:"kabir@mail.com", rating:1, category:"Support", message:"Support didn’t respond for 3 days.", status:"Escalated", owner:"Support Lead" },
+        { name:"Sara", email:"sara@mail.com", rating:4, category:"Pricing", message:"Pricing is fair, would love a student discount.", status:"Planned", owner:"PM" },
+      ].map(d => ({ id: uid(), createdAt: Date.now() - Math.floor(Math.random()*7)*86400000, ...d }));
+
+      const entries = loadEntries();
+      saveEntries([...demo, ...entries]);
+      toast("Demo data added!");
+    });
+
+    $("clearAll").addEventListener("click", () => {
+      if(confirm("Delete ALL feedback from this browser?")){
+        localStorage.removeItem(KEY);
+        toast("All data cleared.");
+      }
+    });
+
+    // ---------- Dashboard controls ----------
+    ["search","filterCategory","filterRating"].forEach(id => {
+      $(id).addEventListener("input", renderDashboard);
+      $(id).addEventListener("change", renderDashboard);
+    });
+
+    $("exportCSV").addEventListener("click", () => {
+      const entries = getFilteredEntries();
+      if(entries.length === 0) return toast("Nothing to export.");
+
+      const header = ["id","name","email","rating","category","message","status","owner","createdAt"];
+      const rows = [header.join(",")];
+
+      for(const e of entries){
+        const row = header.map(k => {
+          const val = (k === "createdAt") ? formatDate(e.createdAt) : (e[k] ?? "");
+          // CSV safe: quote and escape quotes
+          return `"${String(val).replaceAll('"','""')}"`;
+        }).join(",");
+        rows.push(row);
+      }
+
+      const blob = new Blob([rows.join("\n")], {type:"text/csv;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "feedback_export.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("CSV exported.");
+    });
+
+    $("deleteFiltered").addEventListener("click", () => {
+      const filtered = getFilteredEntries();
+      if(filtered.length === 0) return toast("No filtered entries to delete.");
+      if(!confirm(`Delete ${filtered.length} filtered entries? This cannot be undone.`)) return;
+
+      const all = loadEntries();
+      const keep = all.filter(e => !filtered.some(f => f.id === e.id));
+      saveEntries(keep);
+      toast("Deleted filtered entries.");
+      renderDashboard();
+    });
+
+    // ---------- Dashboard rendering ----------
+    function getFilteredEntries(){
+      const q = $("search").value.trim().toLowerCase();
+      const cat = $("filterCategory").value;
+      const rat = $("filterRating").value;
+
+      return loadEntries().filter(e => {
+        const matchesQ = !q || (
+          (e.name||"").toLowerCase().includes(q) ||
+          (e.email||"").toLowerCase().includes(q) ||
+          (e.message||"").toLowerCase().includes(q)
+        );
+        const matchesCat = (cat === "All") || e.category === cat;
+        const matchesRat = (rat === "All") || String(e.rating) === rat;
+        return matchesQ && matchesCat && matchesRat;
+      });
+    }
+
+    function computeTopCategory(entries){
+      if(entries.length === 0) return "—";
+      const counts = {};
+      for(const e of entries) counts[e.category] = (counts[e.category]||0)+1;
+      return Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+    }
+
+    function renderDashboard(){
+      const entries = getFilteredEntries();
+      $("countBadge").textContent = `${entries.length} entr${entries.length===1?"y":"ies"}`;
+
+      // KPIs
+      if(entries.length === 0){
+        $("avgRating").textContent = "—";
+        $("negCount").textContent = "—";
+        $("topCategory").textContent = "—";
+      } else {
+        const avg = entries.reduce((s,e)=>s+Number(e.rating),0)/entries.length;
+        const neg = entries.filter(e => Number(e.rating) <= 2).length;
+        $("avgRating").textContent = avg.toFixed(2);
+        $("negCount").textContent = String(neg);
+        $("topCategory").textContent = computeTopCategory(entries);
+      }
+
+      // List
+      const list = $("feedbackList");
+      list.innerHTML = "";
+
+      if(entries.length === 0){
+        list.innerHTML = `<div class="item"><div class="muted">No results. Try changing filters or add demo data.</div></div>`;
+        return;
+      }
+
+      for(const e of entries){
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="item-top">
+            <div>
+              <h3>${escapeHtml(e.name)} <span class="muted">(${escapeHtml(e.email)})</span></h3>
+              <div class="meta">
+                <span class="stars">${stars(e.rating)}</span>
+                &nbsp;•&nbsp; ${escapeHtml(e.category)}
+                &nbsp;•&nbsp; ${escapeHtml(formatDate(e.createdAt))}
+              </div>
+            </div>
+            <span class="badge">${escapeHtml(e.status || "New")}</span>
+          </div>
+
+          <div class="msg">${escapeHtml(e.message)}</div>
+
+          <div class="item-actions">
+            <button class="btn small" data-action="status" data-id="${e.id}">Change status</button>
+            <button class="btn small" data-action="owner" data-id="${e.id}">Assign owner</button>
+            <button class="btn danger small" data-action="delete" data-id="${e.id}">Delete</button>
+          </div>
+        `;
+        list.appendChild(div);
+      }
+
+      // Attach action handlers (event delegation)
+      list.onclick = (ev) => {
+        const btn = ev.target.closest("button");
+        if(!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if(action === "delete"){
+          if(!confirm("Delete this entry?")) return;
+          const all = loadEntries().filter(x => x.id !== id);
+          saveEntries(all);
+          toast("Deleted entry.");
+          renderDashboard();
+        }
+
+        if(action === "status"){
+          const next = prompt("Enter status (New, Reviewing, Planned, Done, Escalated):", "Reviewing");
+          if(!next) return;
+          const all = loadEntries().map(x => x.id === id ? {...x, status: next} : x);
+          saveEntries(all);
+          toast("Status updated.");
+          renderDashboard();
+        }
+
+        if(action === "owner"){
+          const next = prompt("Enter owner/team:", "Support");
+          if(!next) return;
+          const all = loadEntries().map(x => x.id === id ? {...x, owner: next} : x);
+          saveEntries(all);
+          toast("Owner assigned.");
+          renderDashboard();
+        }
+      };
+    }
+
+    // Start
+    setView("submit");
+  </script>
+</body>
+</html>
